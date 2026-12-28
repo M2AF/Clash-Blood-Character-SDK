@@ -1,0 +1,16 @@
+/build/
+/Output/
+/Drawing/
+/Draft/
+/Ready*/
+/MyFighter/
+/Submission*/
+/node_modules/
+*.zip
+*.clashfighter
+*.report.json
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
