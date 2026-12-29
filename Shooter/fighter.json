@@ -1,0 +1,177 @@
+{
+  "format": 1,
+  "id": "clash.shooter",
+  "name": "Orbit",
+  "author": "Clash SDK",
+  "version": 1,
+  "color": "#55EEBC",
+  "kit": "shooter-v1",
+  "tuning": {
+    "weight": 100,
+    "run": 100,
+    "jump": 100,
+    "gravity": 100,
+    "air": 100,
+    "gustSpeed": 100,
+    "dashSpeed": 100,
+    "recovery": 100,
+    "hover": 100
+  },
+  "damage": {
+    "jab": 100,
+    "upTilt": 100,
+    "downTilt": 100,
+    "forwardTilt": 100,
+    "dash": 100,
+    "upSmash": 100,
+    "downSmash": 100,
+    "forwardSmash": 100,
+    "upAir": 100,
+    "downAir": 100,
+    "forwardAir": 100,
+    "backAir": 100,
+    "neutralAir": 100,
+    "upSpecial": 100,
+    "downSpecial": 100,
+    "sideSpecial": 100,
+    "neutralSpecial": 100
+  },
+  "clips": {
+    "idle": [
+      0,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "run": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "jump": [
+      12,
+      13,
+      12,
+      14,
+      5,
+      2
+    ],
+    "light": [
+      2,
+      18,
+      19,
+      19,
+      20,
+      2
+    ],
+    "heavy": [
+      2,
+      21,
+      22,
+      22,
+      23,
+      2
+    ],
+    "special": [
+      2,
+      30,
+      31,
+      31,
+      30,
+      2
+    ],
+    "guard": [
+      4,
+      3,
+      3,
+      5,
+      3,
+      2
+    ],
+    "hurt": [
+      17,
+      17,
+      12,
+      5,
+      17,
+      2
+    ],
+    "upAir": [
+      2,
+      24,
+      25,
+      25,
+      24,
+      2
+    ],
+    "ledge": [
+      16,
+      16,
+      14,
+      15,
+      12,
+      2
+    ],
+    "victory": [
+      0,
+      1,
+      2,
+      33,
+      33,
+      33
+    ],
+    "forwardAir": [
+      14,
+      26,
+      27,
+      27,
+      15,
+      14
+    ],
+    "downSpecial": [
+      3,
+      5,
+      28,
+      29,
+      12,
+      2
+    ],
+    "gust": [
+      2,
+      30,
+      31,
+      31,
+      20,
+      2
+    ],
+    "dive": [
+      6,
+      7,
+      34,
+      34,
+      15,
+      2
+    ],
+    "rise": [
+      12,
+      24,
+      35,
+      25,
+      14,
+      15
+    ],
+    "reflect": [
+      3,
+      4,
+      32,
+      32,
+      5,
+      2
+    ]
+  }
+}

@@ -1,6 +1,19 @@
 # Clash Blood Character SDK
 
-Create a playable Clash Blood fighter from a transparent sprite sheet and a JSON file. Start with **Relay**, a working example with 36 poses, 17 animation clips and 26 gameplay settings.
+Create a playable Clash Blood fighter from a transparent sprite sheet and a JSON file.
+
+Each starter includes a transparent 36-pose sheet, 17 animation clips and 26 tuning values. Choose the combat behavior first, then draw your character over a copy of the matching guide.
+
+| Style | Sprite sheet | Combat | Create a working copy |
+| --- | --- | --- | --- |
+| Wind | [Relay](Relay/poses.png) | Air mobility, gusts and reflection | `node clash.mjs new Draft wind` |
+| Brawler | [Rally](Brawler/poses.png) | Fast punches, pounce and armored slam | `node clash.mjs new Draft brawler` |
+| Sword | [Argent](Sword/poses.png) | Long reach, sliding slash and projectile parry | `node clash.mjs new Draft sword` |
+| Shooter | [Orbit](Shooter/poses.png) | Charged shots, recoil and bouncing lob | `node clash.mjs new Draft shooter` |
+
+Run one command per fresh folder. Use `node clash.mjs kits` to list installed styles. Older Wind fighters still work. The other three styles need a version of Clash with **Fighting Style** in Character Builder.
+
+[Compare moves, air jumps and pose assignments](KITS.md)
 
 ![Relay in a native Clash Blood practice match](Relay-Practice.png)
 
@@ -30,16 +43,17 @@ Replace the example path with the directory containing Clash.exe. Playtest uses 
 
 | Starting point | Next step |
 | --- | --- |
-| Drawing by hand | [Split Relay into named 192 × 192 pose guides](GUIDE.md#make-your-first-fighter) |
+| Drawing by hand | [Split your chosen starter into named 192 × 192 pose guides](GUIDE.md#make-your-first-fighter) |
 | Using an AI assistant | [Copy the prompt and give the assistant this SDK](AI-BRIEF.md) |
 | Already have 36 poses | [Check the art contract](GUIDE.md#art-contract) and run prepare |
 | Ready for a game PR | [Export editable sources and a PR draft](CONTRIBUTING.md) |
 
 ~~~sh
-node clash.mjs new Draft
+node clash.mjs new Draft sword
+node clash.mjs split Draft/poses.png Guides
 ~~~
 
-Edit [the example configuration](Relay/fighter.json) **in your Draft copy**. Replace the ID, public author credit, display name, colors and tuning. Draw a transparent 6 × 6 sheet called source.png in the [pose order](GUIDE.md#art-contract). Then run the following commands.
+This example uses Argent. Edit `Draft/fighter.json` and use the images in `Guides` for reference. Replace the ID, public author credit, display name, colors and tuning. Draw a transparent 6 × 6 sheet called source.png in the [pose order](GUIDE.md#art-contract). Then run the following commands.
 
 ~~~sh
 node clash.mjs prepare Draft/fighter.json source.png Ready01
@@ -51,15 +65,21 @@ node clash.mjs submit Ready01 Submission
 Use fresh destination folders for prepare and submit. If you already have a registered 1152 × 1152 sheet, replace Draft/poses.png and use Draft directly instead of Ready01. Release and submit apply extra checks for starter artwork and animation variety. Review the poses visually and test gameplay before sharing.
 
 <details>
-<summary>View the 36-pose Relay template</summary>
+<summary>View all four 36-pose templates</summary>
 
 ![Relay's six rows of idle, running, aerial, attack and special poses](Relay/poses.png)
+
+![Rally — Brawler](Brawler/poses.png)
+
+![Argent — Sword](Sword/poses.png)
+
+![Orbit — Shooter](Shooter/poses.png)
 
 </details>
 
 ## What v1 supports
 
-The game runs the **wind-v1** combat kit in native Blood. You can customize the fighter's appearance, mapped poses, movement, recovery, projectile speed and attack damage. The engine owns collision shapes, timing and special-move behavior. Custom scripts and new combat kits are outside v1.
+The game runs all four kits in native Blood. You can customize artwork, pose mappings, movement and damage. Collision shapes, timing and special moves are defined by each kit.
 
 For local play, install a validated package into one of 12 community slots. Open Fighter Select and choose **Community** or press **R**. See [installation and removal](GUIDE.md#play-and-remove). [Distribution notes](DISTRIBUTION.md) explain the file format and plans for mod.io. This SDK does not upload files or provide console support.
 
@@ -67,4 +87,4 @@ For local play, install a validated package into one of 12 community slots. Open
 
 Run `node test.mjs` to exercise validation, pose packing, ZIP export, installation and the PR workflow. See [Contributing](CONTRIBUTING.md) for SDK changes and game submissions.
 
-The tools, docs and example configuration use the [MIT license](LICENSE). [Relay artwork terms](ARTWORK.md) allow its use as a Clash character creation template. [PNGjs](vendor/pngjs/LICENSE) retains its own license.
+The tools, docs and example configuration use the [MIT license](LICENSE). [Artwork terms](ARTWORK.md) allow each starter’s use as a Clash character creation template. [PNGjs](vendor/pngjs/LICENSE) retains its own license.

@@ -90,11 +90,11 @@ function hashes(buf){
   return hash.digest('hex');
  });
 }
-export function audit(obj,bin,starter,names,preparedStarter){
+export function audit(obj,bin,starter,names,preparedStarter,template='Relay'){
  const errors=[],tiles=hashes(bin.subarray(256)),original=new Set([...hashes(starter.subarray(256)),...hashes(PNG.sync.read(preparedStarter).data)]);
- if(obj.id==='clash.relay'||obj.author==='Clash SDK'||obj.name==='Relay')errors.push('Change the starter ID, name and author.');
+ if(['clash.relay','clash.brawler','clash.sword','clash.shooter'].includes(obj.id)||obj.author==='Clash SDK'||obj.name==='Relay')errors.push('Change the starter ID, name and author.');
  const copies=tiles.flatMap((h,i)=>original.has(h)?[names[i]]:[]);
- if(copies.length)errors.push('Exact Relay art remains: '+copies.join(', '));
+ if(copies.length)errors.push('Exact '+template+' art remains: '+copies.join(', '));
  const used=new Set(Object.values(obj.clips).flat().map(i=>tiles[i]));
  if(used.size<30)errors.push('Only '+used.size+' distinct poses used. Aim for 30 or more.');
  for(const [name,seq] of Object.entries(obj.clips)){
@@ -102,5 +102,5 @@ export function audit(obj,bin,starter,names,preparedStarter){
   if(new Set(seq.map(i=>tiles[i])).size<min)errors.push(name+' needs '+min+' visually distinct source files.');
  }
  if(errors.length)throw Error(errors.join('\n'));
- console.log('Creator preflight passed for '+used.size+' distinct mapped poses. Review movement and art in-game.');
+
 }

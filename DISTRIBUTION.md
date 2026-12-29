@@ -10,7 +10,7 @@ Exactly 5,308,672 bytes. All multibyte values are unsigned little-endian. All st
 
 | Byte range inclusive | Meaning |
 |---|---|
-| 0–7 | CLASHF01, the wind-v1 contract |
+| 0–7 | CLASHF01, shared fighter format |
 | 8–39 | Stable creator-defined fighter ID |
 | 40–55 | Display name |
 | 56–87 | Author |
@@ -19,7 +19,8 @@ Exactly 5,308,672 bytes. All multibyte values are unsigned little-endian. All st
 | 95–103 | Nine one-byte tuning percentages in Relay JSON order |
 | 104–120 | Seventeen one-byte attack percentages in Relay JSON order |
 | 121–222 | 17 clips × 6 pose indices in Relay JSON order |
-| 223–251 | Reserved zeros |
+| 223 | Kit selector, 0 wind-v1, 1 brawler-v1, 2 sword-v1, 3 shooter-v1. Reject other values. |
+| 224–251 | Reserved zeros |
 | 252–255 | Standard CRC-32 of bytes 0–251 concatenated with bytes 256 onward |
 | 256–end | 1152 × 1152 row-major straight RGBA8, top left first |
 

@@ -31,6 +31,21 @@ This launches Practice with the temporary fighter in P1. The preview ignores ins
 
 ## Make your first fighter
 
+Each starter includes a transparent 36-pose sheet, 17 animation clips and 26 tuning values. Choose the combat behavior first, then draw your character over a copy of the matching guide.
+
+| Style | Sprite sheet | Combat | Create a working copy |
+| --- | --- | --- | --- |
+| Wind | [Relay](Relay/poses.png) | Air mobility, gusts and reflection | `node clash.mjs new Draft wind` |
+| Brawler | [Rally](Brawler/poses.png) | Fast punches, pounce and armored slam | `node clash.mjs new Draft brawler` |
+| Sword | [Argent](Sword/poses.png) | Long reach, sliding slash and projectile parry | `node clash.mjs new Draft sword` |
+| Shooter | [Orbit](Shooter/poses.png) | Charged shots, recoil and bouncing lob | `node clash.mjs new Draft shooter` |
+
+Run one command per fresh folder. Use `node clash.mjs kits` to list installed styles. Older Wind fighters still work. The other three styles need a version of Clash with **Fighting Style** in Character Builder.
+
+[Compare moves, air jumps and pose assignments](KITS.md)
+
+The example below uses a separate folder called MyFighter.
+
 ~~~powershell
 node clash.mjs new MyFighter
 node clash.mjs split MyFighter/poses.png Drawing
@@ -63,9 +78,11 @@ Players can manually place a package as fighters/01.clashfighter through fighter
 
 ## Art contract
 
-Use the included Relay/poses.png as a registration guide. The sheet is 1152 × 1152, non-interlaced 8-bit RGBA PNG with 36 equal 192 × 192 cells. Local coordinates begin at the top left of each cell. Face right, stay near x=96 and draw soles around y=165 even for airborne poses. The game supplies world motion, facing, mirroring, glow and hit reactions. Leave the background empty. Omit scenery, labels, ground shadows and hit sparks. Keep the same body scale. Do not rescale each silhouette independently.
+Use your selected starter’s poses.png as a registration guide. The sheet is 1152 × 1152, non-interlaced 8-bit RGBA PNG with 36 equal 192 × 192 cells. Local coordinates begin at the top left of each cell. Face right, stay near x=96 and draw soles around y=165 even for airborne poses. The game supplies world motion, facing, mirroring, glow and hit reactions. Leave the background empty. Omit scenery, labels, ground shadows and hit sparks. Keep the same body scale. Do not rescale each silhouette independently.
 
 At alpha 96 and above, every pose must have at least 400 visible pixels, two clear pixels on each edge and its lowest pixel at y=159–171. Idle artwork must fit x=32–159, with the topmost visible pixel at y=45–90. Everything in a cell counts, including loose ornaments. The validator cannot judge whether a hand meets the opponent at the correct moment. Check in practice.
+
+Adapt the last three rows using the [style-specific pose guide](KITS.md#draw-for-the-move). For example, cell 32 shows a parry for Sword and a lob for Shooter.
 
 | Source indices | Pose order from left to right |
 |---|---|
@@ -73,14 +90,14 @@ At alpha 96 and above, every pose must have at least 400 visible pixels, two cle
 | 06–11 | Six successive running poses |
 | 12–17 | Tuck, leap, fall, dive, hanging, hit reaction |
 | 18–23 | Jab preparation, jab, recovery, smash windup, strike, follow-through |
-| 24–29 | Uppercut prep, uppercut, knee lift, air kick, sweep, plunge |
-| 30–35 | Gather, shoot, ground pound, victory, lunge, rising attack |
+| 24–29 | High attack prep, high strike, aerial prep, forward air, sweep, plunge |
+| 30–35 | Charge, neutral release, down special, victory, side special, up special |
 
 ## Gameplay contract
 
-Version 1 uses the wind-v1 kit, based on Gale. Every fighter has a fixed body and hitbox model, three air jumps, a chargeable projectile, side dash, two-stage recovery and down reflector. The 17 clips each map six engine frames to source pose numbers 0–35. A repeated index holds a pose. Changing the artwork or the mapping does not change hit windows. Move logic, attack timing, elements, projectiles, collision shapes, sound and special effects stay in the engine. Additional kits would require a new game release.
+Format 1 supports [four combat kits](KITS.md) with different reach, timing, air jumps and specials. The 17 clips each map six engine frames to source pose numbers 0–35. A repeated index holds a pose. Changing the artwork or the mapping does not change hit windows. Move logic, attack timing, elements, projectiles, collision shapes, sound and special effects stay in the engine. Additional kits would require a new game release.
 
-Each tuning value is an integer percentage from 90 to 110, each damage percentage from 80 to 120. A value of 100 is the kit default. Jump applies to full, short and air jumps. Air controls horizontal air speed. Recovery adjusts both upward impulses. Hover scales downward speed during the reflector. Jab includes its follow-up. Throws use the kit default. Neutral special controls projectile damage. See Relay/fighter.json for exact key names.
+Each tuning value is an integer percentage from 90 to 110, each damage percentage from 80 to 120. A value of 100 is the kit default. Jump applies to full, short and air jumps. Air controls horizontal air speed. Recovery scales upward lift. Hover changes down-special physics. Jab includes its follow-up. Throws use the kit default. Neutral special controls the charged attack’s damage. See Relay/fighter.json for exact key names.
 
 Format is 1. Use a 3–31 character lowercase ID starting with a letter, then letters, digits, dots or hyphens. Names use 1–12 ASCII letters, digits, spaces or hyphens. Author allows 1–31 of the same characters plus dots and underscores. Both start with a letter or digit. Version is an integer from 1 to 2147483647. Color is #RRGGBB. Extra keys are rejected.
 

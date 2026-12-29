@@ -24,6 +24,22 @@ try{
  const zip=fs.readFileSync(p('build/clash.relay-v1.zip'));
  assert.deepEqual(inflateRawSync(zip.subarray(30+zip.readUInt16LE(26))),good);
  run(true,'inspect',file);
+ assert.equal(good[223],0);
+ run(false,'new','badstyle','unknown');
+ for(const [i,style] of ['wind','brawler','sword','shooter'].entries()){
+  run(true,'new',style,style);
+  const path=style+'/fighter.json',f=JSON.parse(fs.readFileSync(p(path)));
+  assert.equal(f.kit,style+'-v1');
+  run(true,'pack',style,'packs');
+  const name='packs/'+f.id+'-v1.clashfighter';
+  const data=fs.readFileSync(p(name));
+  assert.equal(data[223],i);
+  assert.equal(data.subarray(224,252).some(Boolean),false);
+  assert(run(true,'inspect',name).stdout.includes(f.kit));
+  Object.assign(f,{name:'Changed',author:'Example',id:'test.changed'});
+  fs.writeFileSync(p(path),JSON.stringify(f));
+  run(false,'release',style,'starter-copy');
+ }
  run(true,'split','copy/poses.png','frames');
  run(true,'join','frames','rebuilt.png');
  run(true,'prepare','copy/fighter.json','frames','fitted');
@@ -62,7 +78,7 @@ try{
  run(true,'pack','copy','second');
  assert.deepEqual(fs.readFileSync(p(file.replace('build','second'))),good);
  const json=p('copy/fighter.json'),sample=JSON.parse(fs.readFileSync(json));
- for(const mutate of [o=>o.id='../unsafe',o=>o.version=0,o=>o.clips.run[1]=36,o=>o.damage.jab=121,o=>o.tuning.jump=89,o=>o.script='file',o=>o.name='Too long for the HUD',o=>delete o.clips.guard]){
+ for(const mutate of [o=>o.kit='unknown',o=>o.id='../unsafe',o=>o.version=0,o=>o.clips.run[1]=36,o=>o.damage.jab=121,o=>o.tuning.jump=89,o=>o.script='file',o=>o.name='Too long for the HUD',o=>delete o.clips.guard]){
   const obj=structuredClone(sample);mutate(obj);fs.writeFileSync(json,JSON.stringify(obj));run(false,'check','copy');
  }
  for(const bad of [good.subarray(0,300),Buffer.concat([good,Buffer.alloc(1)]),Buffer.from(good)]){

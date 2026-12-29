@@ -23,10 +23,12 @@ function keys(o,names,label){
 }
 function integer(x,min,max,label){check(Number.isInteger(x)&&x>=min&&x<=max,label+' must be an integer '+min+'..'+max);return x}
 function file(p,max){const s=fs.statSync(p);check(s.isFile()&&s.size<=max,'Invalid or oversized file '+p);return fs.readFileSync(p)}
+const kits=['wind-v1','brawler-v1','sword-v1','shooter-v1'];
+const templates=['Relay','Brawler','Sword','Shooter'];
 function header(o){
  keys(o,fields,'fighter');
- check(o.format===1&&o.kit==='wind-v1','Expected format 1 and kit wind-v1');
- const h=Buffer.alloc(256);magic.copy(h);
+ check(o.format===1&&kits.includes(o.kit),'Expected format 1 and kit '+kits.join(', '));
+ const h=Buffer.alloc(256);magic.copy(h);h[223]=kits.indexOf(o.kit);
  for(const [k,pos,re] of [['id',8,/^[a-z][a-z0-9.-]{2,30}$/],['name',40,/^[A-Za-z0-9][ A-Za-z0-9-]{0,11}$/],['author',56,/^[A-Za-z0-9][ A-Za-z0-9_.-]{0,30}$/]]){
   check(typeof o[k]==='string'&&re.test(o[k]),k+' must match '+re);h.write(o[k],pos);
  }
@@ -86,13 +88,16 @@ function verify(bin){
  const text=(at,len)=>bin.subarray(at,at+len).toString('latin1').split('\0')[0];
  let offset=95;
  const values=(list,n)=>Object.fromEntries(list.map(k=>[k,n===1?bin[offset++]:Array.from(bin.subarray(offset,(offset+=n)))]));
- const obj={format:1,kit:'wind-v1',id:text(8,32),name:text(40,16),author:text(56,32),version:bin.readUInt32LE(88),color:'#'+bin.subarray(92,95).toString('hex'),tuning:values(tuning,1),damage:values(attacks,1),clips:values(clips,6)};
+ const obj={format:1,kit:kits[bin[223]],id:text(8,32),name:text(40,16),author:text(56,32),version:bin.readUInt32LE(88),color:'#'+bin.subarray(92,95).toString('hex'),tuning:values(tuning,1),damage:values(attacks,1),clips:values(clips,6)};
  check(header(obj).subarray(0,252).equals(bin.subarray(0,252)),'Noncanonical header');
  pixels(bin.subarray(256),obj);return obj;
 }
 function creatorCheck(obj,bin){
- const relay=path.join(root,'Relay'),starter=compile(relay);
- audit(obj,bin,starter.bin,poseNames,prepare(path.join(relay,'poses.png'),poseNames,starter.obj.clips));
+ for(const template of templates){
+   const dir=path.join(root,template),starter=compile(dir);
+   audit(obj,bin,starter.bin,poseNames,prepare(path.join(dir,'poses.png'),poseNames,starter.obj.clips),template);
+  }
+  console.log('Creator preflight passed for '+obj.kit);
 }
 function PR(cmd,input,dest){
  check(input,'Supply a fighter directory');
@@ -118,7 +123,7 @@ function PR(cmd,input,dest){
  const body=[
   '# Add '+obj.name+' (v'+obj.version+')','',
   'Creator: '+obj.author,'','Fighter ID: `'+obj.id+'`','',
-  'Kit: `wind-v1` · Format: `CLASHF01`','',
+  'Kit: `'+obj.kit+'` ï¿½ Format: `CLASHF01`','',
   'Rebuilt package SHA-256: `'+hash+'`','',
   '## Design','Describe play style, strengths, weaknesses and tuning changes.','',
   '## Art and credit','List artists, tools, AI assistance if any, and permissions for contributed material.','',
@@ -160,14 +165,18 @@ function run([cmd,input,dest,slot]){
   }finally{fs.rmSync(file,{force:true});fs.rmdirSync(dir)}
   return;
  }
+ if(cmd==='kits'){for(const [i,k] of kits.entries())console.log(k,templates[i]);return}
  if(cmd==='new'){
   check(input&&!fs.existsSync(input),'Choose a new directory');
-  fs.cpSync(path.join(root,'Relay'),input,{recursive:true,errorOnExist:true,force:false});
-  console.log('Copied Relay. Change id, name and author before sharing.');return;
+  const key=(dest||'wind').toLowerCase().replace(/-v1$/,'')+'-v1';
+  check(kits.includes(key),'Choose wind, brawler, sword or shooter');
+  const template=templates[kits.indexOf(key)];
+  fs.cpSync(path.join(root,template),input,{recursive:true,errorOnExist:true,force:false});
+  console.log('Copied '+template+' ('+key+'). Change id, name and author before sharing.');return;
  }
  if(cmd==='check'||cmd==='pack'||cmd==='release'){
   const {bin,obj,report}=compile(input);verify(bin);
-  console.log('PASS',obj.name,'36 poses, 102 mapped frames, 26 tuning values');
+  console.log('PASS',obj.name,obj.kit,'36 poses, 102 mapped frames, 26 tuning values');
   if(cmd==='release')creatorCheck(obj,bin);
   if(cmd==='pack'||cmd==='release'){
    const output=dest||'build';fs.mkdirSync(output,{recursive:true});
@@ -180,7 +189,7 @@ function run([cmd,input,dest,slot]){
  }
  if(cmd==='inspect'||cmd==='install'){
   const bin=file(input,bytes); const obj=verify(bin);
-  console.log(obj.id,obj.name,'by',obj.author,'v'+obj.version,createHash('sha256').update(bin).digest('hex'));
+  console.log(obj.id,obj.name,obj.kit,'by',obj.author,'v'+obj.version,createHash('sha256').update(bin).digest('hex'));
   if(cmd==='install'){
    check(fs.existsSync(path.join(dest,'Clash.exe')),'Choose the folder containing Clash.exe');
    const dir=path.join(dest,'fighters');fs.mkdirSync(dir,{recursive:true});
@@ -194,6 +203,6 @@ function run([cmd,input,dest,slot]){
   }
   return;
  }
- throw Error('node clash.mjs submit DIR NEW_OUT | review FIGHTER_DIR | prepare JSON RAW NEW_DIR | release DIR [OUT] | new DIR | split SHEET DIR | join DIR SHEET | check DIR | playtest DIR GAME_DIR | pack DIR [OUT] | inspect FILE | install FILE GAME_DIR SLOT');
+ throw Error('node clash.mjs submit DIR NEW_OUT | review FIGHTER_DIR | prepare JSON RAW NEW_DIR | release DIR [OUT] | kits | new DIR [STYLE] | split SHEET DIR | join DIR SHEET | check DIR | playtest DIR GAME_DIR | pack DIR [OUT] | inspect FILE | install FILE GAME_DIR SLOT');
 }
 try{run(process.argv.slice(2))}catch(e){console.error('ERROR:',e.message);process.exitCode=1}
